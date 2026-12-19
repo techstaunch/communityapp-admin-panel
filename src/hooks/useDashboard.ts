@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { apiGet } from '../config/api';
 
 interface StatsData {
@@ -27,7 +27,7 @@ export const useDashboard = ({ communityId, showToast }: UseDashboardProps) => {
   const [stats, setStats] = useState<StatsData | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const fetchStats = async (commId: string) => {
+  const fetchStats = useCallback(async (commId: string) => {
     setLoading(true);
     try {
       const res = await apiGet(`/admin/${commId}/dashboard`);
@@ -40,13 +40,13 @@ export const useDashboard = ({ communityId, showToast }: UseDashboardProps) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [showToast]);
 
   useEffect(() => {
     if (communityId) {
       fetchStats(communityId);
     }
-  }, [communityId]);
+  }, [communityId, fetchStats]);
 
   return {
     stats,

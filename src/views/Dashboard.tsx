@@ -6,12 +6,14 @@ import { styles } from '../styles/Dashboard.styles';
 interface DashboardProps {
   communityId: string | null;
   setCurrentTab: (tab: string) => void;
+  onOpenPublish?: (tab: 'announcement' | 'ziingup_manager') => void;
   showToast: (msg: string, type: 'success' | 'error' | 'info') => void;
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({
   communityId,
   setCurrentTab,
+  onOpenPublish,
   showToast,
 }) => {
   const { stats, loading } = useDashboard({ communityId, showToast });
@@ -111,14 +113,20 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <span style={styles.cardSubtitle}>Shortcut actions for Admins</span>
           </div>
           <div style={styles.actionButtons}>
-            <button onClick={() => setCurrentTab('publish')} style={styles.shortcutBtn}>
+            <button
+              onClick={() => (onOpenPublish ? onOpenPublish('announcement') : setCurrentTab('publish'))}
+              style={styles.shortcutBtn}
+            >
               <Send size={18} />
               <div style={styles.shortcutText}>
                 <strong>Broadcast Announcement</strong>
                 <span>Publish announcement and notify all users</span>
               </div>
             </button>
-            <button onClick={() => setCurrentTab('publish')} style={styles.shortcutBtn}>
+            <button
+              onClick={() => (onOpenPublish ? onOpenPublish('ziingup_manager') : setCurrentTab('publish'))}
+              style={styles.shortcutBtn}
+            >
               <FileText size={18} />
               <div style={styles.shortcutText}>
                 <strong>Add Ziingup Event</strong>

@@ -23,6 +23,32 @@ export const styles: Record<string, React.CSSProperties> = {
     fontSize: '0.85rem',
     color: 'var(--text-secondary)',
   },
+  searchBarWrapper: {
+    position: 'relative',
+    display: 'flex',
+    alignItems: 'center',
+    marginBottom: '20px',
+  },
+  searchIcon: {
+    position: 'absolute',
+    left: '16px',
+    color: 'var(--text-muted)',
+    pointerEvents: 'none',
+  },
+  searchInput: {
+    paddingLeft: '48px',
+    paddingRight: '70px',
+  },
+  clearSearchBtn: {
+    position: 'absolute',
+    right: '12px',
+    background: 'transparent',
+    border: 'none',
+    color: 'var(--text-secondary)',
+    fontSize: '0.78rem',
+    cursor: 'pointer',
+    padding: '4px 8px',
+  },
   loadingState: {
     display: 'flex',
     flexDirection: 'column',

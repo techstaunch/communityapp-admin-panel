@@ -7,10 +7,11 @@ import { styles } from '../styles/Publish.styles';
 
 interface PublishProps {
   communityId: string | null;
+  initialTab?: 'announcement' | 'ziingup_manager';
   showToast: (msg: string, type: 'success' | 'error' | 'info') => void;
 }
 
-export const Publish: React.FC<PublishProps> = ({ communityId, showToast }) => {
+export const Publish: React.FC<PublishProps> = ({ communityId, initialTab = 'announcement', showToast }) => {
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
 
   const {
@@ -29,15 +30,13 @@ export const Publish: React.FC<PublishProps> = ({ communityId, showToast }) => {
     handleEditSelect,
     handleCancelEdit,
     handleDeleteAnnouncement,
-  } = usePublish({ communityId, showToast });
+  } = usePublish({ communityId, initialTab, showToast });
 
   const {
     events,
     loading: eventsLoading,
     syncing,
     publishingId,
-    source,
-    setSource,
     handleSync,
     handlePublishAnnouncement: handlePublishEventAnnouncement,
   } = useEvents({ communityId, showToast });
@@ -209,40 +208,6 @@ export const Publish: React.FC<PublishProps> = ({ communityId, showToast }) => {
               <RefreshCw size={16} className={syncing ? 'animate-spin' : ''} />
               <span>{syncing ? 'Syncing...' : 'Sync from Ziingup'}</span>
             </button>
-          </div>
-
-          {/* Source Filter Pills */}
-          <div style={{ display: 'flex', gap: '8px', marginTop: '14px', marginBottom: '8px' }}>
-            {(
-              [
-                { id: 'ZINGGUP', label: 'Ziingup Events' },
-                { id: 'INTERNAL', label: 'Internal Announcements' },
-                { id: 'ALL', label: 'All' },
-              ] as const
-            ).map((item) => {
-              const isActive = source === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setSource(item.id)}
-                  className="btn"
-                  style={{
-                    background: isActive ? 'var(--accent-glow)' : 'transparent',
-                    borderColor: isActive ? 'var(--accent)' : 'var(--border)',
-                    borderWidth: '1px',
-                    borderStyle: 'solid',
-                    color: isActive ? 'var(--text-accent)' : 'var(--text-secondary)',
-                    fontSize: '0.8rem',
-                    padding: '5px 14px',
-                    borderRadius: 'var(--radius-sm)',
-                    cursor: 'pointer',
-                  }}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
           </div>
 
           {eventsLoading ? (

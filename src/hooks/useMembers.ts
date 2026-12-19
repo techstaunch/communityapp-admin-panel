@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { apiGet } from '../config/api';
 import { downloadMembersCsv } from '../utils/csvExport';
 
@@ -37,7 +37,7 @@ export const useMembers = ({ communityId, showToast }: UseMembersProps) => {
   const [hasMore, setHasMore] = useState(true);
   const limit = 10;
 
-  const fetchMembers = async (commId: string, pageNum: number) => {
+  const fetchMembers = useCallback(async (commId: string, pageNum: number) => {
     setLoading(true);
     try {
       const res = await apiGet(`/communities/${commId}/members?limit=${limit}&page=${pageNum}`);
@@ -51,13 +51,13 @@ export const useMembers = ({ communityId, showToast }: UseMembersProps) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [showToast]);
 
   useEffect(() => {
     if (communityId) {
       fetchMembers(communityId, page);
     }
-  }, [communityId, page]);
+  }, [communityId, page, fetchMembers]);
 
   // Client-side filtering when search query changes
   useEffect(() => {

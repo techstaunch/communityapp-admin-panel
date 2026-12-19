@@ -1,6 +1,7 @@
-import React from 'react';
-import { UserCheck, UserX, Clock, ClipboardList } from 'lucide-react';
+import React, { useState } from 'react';
+import { UserCheck, UserX, Clock, ClipboardList, Search } from 'lucide-react';
 import { useApprovals } from '../hooks/useApprovals';
+import { ConfirmModal } from '../components/ConfirmModal';
 import { styles } from '../styles/Approvals.styles';
 
 interface ApprovalsProps {
@@ -20,14 +21,19 @@ const formatRequestDate = (dateStr?: string) => {
 };
 
 export const Approvals: React.FC<ApprovalsProps> = ({ communityId, showToast }) => {
+  const [rejectTarget, setRejectTarget] = useState<{ id: string; name: string } | null>(null);
+
   const {
     requests,
+    totalActiveCount,
     pendingCount,
     rejectedCount,
     loading,
     actioningId,
     activeTab,
     setActiveTab,
+    searchQuery,
+    setSearchQuery,
     handleApprove,
     handleReject,
   } = useApprovals({ communityId, showToast });
@@ -84,6 +90,28 @@ export const Approvals: React.FC<ApprovalsProps> = ({ communityId, showToast }) 
         >
           Rejected ({rejectedCount})
         </button>
+      </div>
+
+      {/* Search bar */}
+      <div style={styles.searchBarWrapper}>
+        <Search size={18} style={styles.searchIcon} />
+        <input
+          type="text"
+          placeholder="Search by applicant name or mobile number..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          style={styles.searchInput}
+          className="form-input"
+        />
+        {searchQuery && (
+          <button
+            type="button"
+            onClick={() => setSearchQuery('')}
+            style={styles.clearSearchBtn}
+          >
+            Clear
+          </button>
+        )}
       </div>
 
       {loading ? (
@@ -143,7 +171,12 @@ export const Approvals: React.FC<ApprovalsProps> = ({ communityId, showToast }) 
                         </button>
                         {activeTab === 'pending' && (
                           <button
-                            onClick={() => handleReject(req.id)}
+                            onClick={() =>
+                              setRejectTarget({
+                                id: req.id,
+                                name: profile?.fullName || req.user?.mobileNumber || 'this applicant',
+                              })
+                            }
                             className="btn"
                             style={styles.rejectBtn}
                             disabled={isWorking}
@@ -160,6 +193,14 @@ export const Approvals: React.FC<ApprovalsProps> = ({ communityId, showToast }) 
             </tbody>
           </table>
         </div>
+      ) : totalActiveCount > 0 && searchQuery.trim() ? (
+        <div style={styles.emptyState}>
+          <Search size={36} color="var(--text-muted)" style={{ marginBottom: '12px' }} />
+          <h3>No matching requests</h3>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
+            No {activeTab === 'pending' ? 'pending' : 'rejected'} requests match "{searchQuery.trim()}".
+          </p>
+        </div>
       ) : (
         <div style={styles.emptyState}>
           <UserCheck size={40} color="var(--text-muted)" style={{ marginBottom: '12px' }} />
@@ -169,6 +210,22 @@ export const Approvals: React.FC<ApprovalsProps> = ({ communityId, showToast }) 
           </p>
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={Boolean(rejectTarget)}
+        title="Reject Join Request"
+        message="Are you sure you want to reject this join request? You can still re-approve it later from the Rejected tab."
+        itemName={rejectTarget?.name}
+        confirmText="Reject"
+        confirmVariant="danger"
+        loading={Boolean(rejectTarget && actioningId === rejectTarget.id)}
+        onConfirm={async () => {
+          if (!rejectTarget) return;
+          await handleReject(rejectTarget.id);
+          setRejectTarget(null);
+        }}
+        onCancel={() => setRejectTarget(null)}
+      />
     </div>
   );
 };

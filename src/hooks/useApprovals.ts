@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { apiGet, apiPost } from '../config/api';
 
 interface PendingMember {
@@ -38,8 +38,9 @@ export const useApprovals = ({ communityId, showToast }: UseApprovalsProps) => {
   const [loading, setLoading] = useState(false);
   const [actioningId, setActioningId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'pending' | 'rejected'>('pending');
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const fetchAllRequests = async (commId: string, isCancelled?: () => boolean) => {
+  const fetchAllRequests = useCallback(async (commId: string, isCancelled?: () => boolean) => {
     setLoading(true);
     try {
       const [pendingRes, rejectedRes] = await Promise.all([
@@ -68,7 +69,7 @@ export const useApprovals = ({ communityId, showToast }: UseApprovalsProps) => {
         setLoading(false);
       }
     }
-  };
+  }, [showToast]);
 
   useEffect(() => {
     if (!communityId) {
@@ -83,7 +84,7 @@ export const useApprovals = ({ communityId, showToast }: UseApprovalsProps) => {
     return () => {
       cancelled = true;
     };
-  }, [communityId]);
+  }, [communityId, fetchAllRequests]);
 
   const handleApprove = async (membershipId: string) => {
     if (!communityId) return;
@@ -135,16 +136,31 @@ export const useApprovals = ({ communityId, showToast }: UseApprovalsProps) => {
     }
   };
 
-  const requests = activeTab === 'pending' ? pendingRequests : rejectedRequests;
+  const activeRequests = activeTab === 'pending' ? pendingRequests : rejectedRequests;
+
+  const requests = useMemo(() => {
+    const trimmed = searchQuery.trim().toLowerCase();
+    if (!trimmed) return activeRequests;
+
+    return activeRequests.filter((req) => {
+      const fullName = req.user?.profile?.fullName?.toLowerCase() || '';
+      const mobile = req.user?.mobileNumber?.toLowerCase() || '';
+
+      return fullName.includes(trimmed) || mobile.includes(trimmed);
+    });
+  }, [activeRequests, searchQuery]);
 
   return {
     requests,
+    totalActiveCount: activeRequests.length,
     pendingCount: pendingRequests.length,
     rejectedCount: rejectedRequests.length,
     loading,
     actioningId,
     activeTab,
     setActiveTab,
+    searchQuery,
+    setSearchQuery,
     handleApprove,
     handleReject,
     refetchRequests: () => communityId && fetchAllRequests(communityId),
