@@ -26,9 +26,13 @@ export const useLogin = ({ onLoginSuccess, showToast }: UseLoginProps) => {
     setLoading(true);
     try {
       await apiPost('/auth/login', { mobileNumber: combinedMobile, purpose: 'Login' });
-      showToast(`OTP code sent successfully (Use ${DEFAULT_MOCK_OTP} in dev)`, 'success');
+      if (import.meta.env.DEV) {
+        showToast(`OTP code sent successfully (Use ${DEFAULT_MOCK_OTP} in dev)`, 'success');
+        setOtpCode(DEFAULT_MOCK_OTP);
+      } else {
+        showToast('OTP code sent successfully', 'success');
+      }
       setStep('verify');
-      setOtpCode(DEFAULT_MOCK_OTP); // Default mock OTP in dev
     } catch (err: any) {
       showToast(err.message || 'Failed to send OTP', 'error');
     } finally {

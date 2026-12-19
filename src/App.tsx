@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { getAuthToken, removeAuthToken, getSelectedCommunity, setSelectedCommunity, apiGet } from './config/api';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
@@ -17,6 +17,7 @@ export const App: React.FC = () => {
   const [communityId, setCommunityIdState] = useState<string | null>(getSelectedCommunity());
   const [communityName, setCommunityName] = useState<string>('');
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
+  const [publishTab, setPublishTab] = useState<'announcement' | 'ziingup_manager'>('announcement');
   const [adminAvatar, setAdminAvatar] = useState<string | null>(null);
   
   // Theme state
@@ -64,18 +65,18 @@ export const App: React.FC = () => {
   // Toast state
   const [toast, setToast] = useState<{ message: string; type: ToastType } | null>(null);
 
-  const showToast = (message: string, type: ToastType = 'info') => {
+  const showToast = useCallback((message: string, type: ToastType = 'info') => {
     setToast({ message, type });
-  };
+  }, []);
 
-  const handleSetCommunityId = (id: string | null) => {
+  const handleSetCommunityId = useCallback((id: string | null) => {
     setCommunityIdState(id);
     if (id) {
       setSelectedCommunity(id);
     } else {
       localStorage.removeItem('admin_selected_community');
     }
-  };
+  }, []);
 
   const toggleTheme = () => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
@@ -91,7 +92,7 @@ export const App: React.FC = () => {
     }
   }, [theme]);
 
-  const fetchAdminDetails = async () => {
+  const fetchAdminDetails = useCallback(async () => {
     try {
       // 1. Fetch own profile to display mobile number and photo
       const profileRes = await apiGet('/profiles');
@@ -112,14 +113,15 @@ export const App: React.FC = () => {
       }
     } catch (err: any) {
       console.error('Error fetching admin metadata:', err);
+      showToast(err.message || 'Failed to load admin profile details', 'error');
     }
-  };
+  }, [handleSetCommunityId, showToast]);
 
   useEffect(() => {
     if (token) {
       fetchAdminDetails();
     }
-  }, [token]);
+  }, [token, fetchAdminDetails]);
 
   const handleLoginSuccess = (newToken: string, mobile: string) => {
     setToken(newToken);
@@ -175,6 +177,10 @@ export const App: React.FC = () => {
           <Dashboard
             communityId={communityId}
             setCurrentTab={setCurrentTab}
+            onOpenPublish={(tab) => {
+              setPublishTab(tab);
+              setCurrentTab('publish');
+            }}
             showToast={showToast}
           />
         );
@@ -183,7 +189,7 @@ export const App: React.FC = () => {
       case 'members':
         return <Members communityId={communityId} showToast={showToast} />;
       case 'publish':
-        return <Publish communityId={communityId} showToast={showToast} />;
+        return <Publish communityId={communityId} initialTab={publishTab} showToast={showToast} />;
       default:
         return <div>Tab not found</div>;
     }

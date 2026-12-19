@@ -13,11 +13,16 @@ export interface AnnouncementItem {
 
 interface UsePublishProps {
   communityId: string | null;
+  initialTab?: 'announcement' | 'ziingup_manager';
   showToast: (msg: string, type: 'success' | 'error' | 'info') => void;
 }
 
-export const usePublish = ({ communityId, showToast }: UsePublishProps) => {
-  const [activeForm, setActiveForm] = useState<'announcement' | 'ziingup_manager'>('announcement');
+export const usePublish = ({ communityId, initialTab = 'announcement', showToast }: UsePublishProps) => {
+  const [activeForm, setActiveForm] = useState<'announcement' | 'ziingup_manager'>(initialTab);
+
+  useEffect(() => {
+    setActiveForm(initialTab);
+  }, [initialTab]);
   const [loading, setLoading] = useState(false);
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
   const [fetchingAnnouncements, setFetchingAnnouncements] = useState(false);
