@@ -8,6 +8,17 @@ interface ApprovalsProps {
   showToast: (msg: string, type: 'success' | 'error' | 'info') => void;
 }
 
+const formatRequestDate = (dateStr?: string) => {
+  if (!dateStr) return 'N/A';
+  const date = new Date(dateStr);
+  if (Number.isNaN(date.getTime())) return 'N/A';
+  return date.toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+};
+
 export const Approvals: React.FC<ApprovalsProps> = ({ communityId, showToast }) => {
   const {
     requests,
@@ -94,7 +105,7 @@ export const Approvals: React.FC<ApprovalsProps> = ({ communityId, showToast }) 
             </thead>
             <tbody>
               {requests.map((req) => {
-                const profile = req.user.profile;
+                const profile = req.user?.profile;
                 const isWorking = actioningId === req.id;
                 return (
                   <tr key={req.id}>
@@ -107,7 +118,7 @@ export const Approvals: React.FC<ApprovalsProps> = ({ communityId, showToast }) 
                       </div>
                     </td>
                     <td>
-                      <div style={styles.mobileNo}>{req.user.mobileNumber}</div>
+                      <div style={styles.mobileNo}>{req.user?.mobileNumber || 'N/A'}</div>
                     </td>
                     <td>
                       <div style={styles.gotraDetails}>
@@ -116,11 +127,7 @@ export const Approvals: React.FC<ApprovalsProps> = ({ communityId, showToast }) 
                     </td>
                     <td>
                       <div style={styles.dateText}>
-                        {new Date(req.joinedAt).toLocaleDateString(undefined, {
-                          year: 'numeric',
-                          month: 'short',
-                          day: 'numeric',
-                         })}
+                        {formatRequestDate(req.joinedAt)}
                       </div>
                     </td>
                     <td style={{ textAlign: 'right' }}>
