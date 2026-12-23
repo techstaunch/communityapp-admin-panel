@@ -131,4 +131,32 @@ export const styles: Record<string, React.CSSProperties> = {
   spinner: {
     animation: 'spin 1s linear infinite',
   },
+  pagination: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: '12px',
+    marginTop: '24px',
+    borderTop: '1px solid var(--border)',
+    paddingTop: '20px',
+  },
+  paginationControls: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '12px',
+  },
+  paginationInfo: {
+    fontSize: '0.8rem',
+    color: 'var(--text-muted)',
+  },
+  pageLabel: {
+    fontSize: '0.85rem',
+    color: 'var(--text-secondary)',
+    fontWeight: 500,
+  },
+  pBtn: {
+    padding: '6px 12px',
+    fontSize: '0.8rem',
+  },
 };
