@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
-import { Send, Calendar, RefreshCw, ExternalLink, Megaphone, Check, Edit, Trash2 } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { Send, Calendar, RefreshCw, ExternalLink, Megaphone, Check, Edit, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { usePublish } from '../hooks/usePublish';
 import { useEvents } from '../hooks/useEvents';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { styles } from '../styles/Publish.styles';
+
+const EVENTS_PAGE_SIZE = 10;
 
 interface PublishProps {
   communityId: string | null;
@@ -13,6 +15,7 @@ interface PublishProps {
 
 export const Publish: React.FC<PublishProps> = ({ communityId, initialTab = 'announcement', showToast }) => {
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
+  const [eventsPage, setEventsPage] = useState(1);
 
   const {
     activeForm,
@@ -40,6 +43,15 @@ export const Publish: React.FC<PublishProps> = ({ communityId, initialTab = 'ann
     handleSync,
     handlePublishAnnouncement: handlePublishEventAnnouncement,
   } = useEvents({ communityId, showToast });
+
+  const totalEventsPages = Math.max(1, Math.ceil(events.length / EVENTS_PAGE_SIZE));
+  const safeEventsPage = Math.min(eventsPage, totalEventsPages);
+  const eventsStartIndex = (safeEventsPage - 1) * EVENTS_PAGE_SIZE;
+  const paginatedEvents = useMemo(
+    () => events.slice(eventsStartIndex, eventsStartIndex + EVENTS_PAGE_SIZE),
+    [events, eventsStartIndex]
+  );
+  const eventsEndIndex = Math.min(eventsStartIndex + paginatedEvents.length, events.length);
 
   return (
     <div style={styles.container} className="animate-fade-in">
@@ -200,7 +212,10 @@ export const Publish: React.FC<PublishProps> = ({ communityId, initialTab = 'ann
               <p style={styles.subtitle}>Sync events from the external Ziingup API and publish announcements to community members.</p>
             </div>
             <button
-              onClick={handleSync}
+              onClick={() => {
+                setEventsPage(1);
+                handleSync();
+              }}
               disabled={syncing || eventsLoading}
               className="btn btn-primary"
               style={styles.syncBtn}
@@ -215,19 +230,20 @@ export const Publish: React.FC<PublishProps> = ({ communityId, initialTab = 'ann
               <span>Loading synchronized events...</span>
             </div>
           ) : events.length > 0 ? (
-            <div style={{ overflowX: 'auto', marginTop: '16px' }}>
-              <table className="custom-table">
-                <thead>
-                  <tr>
-                    <th>Event Details</th>
-                    <th>Ziingup Event ID</th>
-                    <th>URL</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {events.map((event) => {
+            <>
+              <div style={{ overflowX: 'auto', marginTop: '16px' }}>
+                <table className="custom-table">
+                  <thead>
+                    <tr>
+                      <th>Event Details</th>
+                      <th>Ziingup Event ID</th>
+                      <th>URL</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {paginatedEvents.map((event) => {
                     const isPublished = event.isPublishedAsAnnouncement;
                     const isPublishingThis = publishingId === event.id;
 
@@ -325,6 +341,38 @@ export const Publish: React.FC<PublishProps> = ({ communityId, initialTab = 'ann
                 </tbody>
               </table>
             </div>
+
+            {events.length > EVENTS_PAGE_SIZE && (
+              <div style={styles.pagination}>
+                <span style={styles.paginationInfo}>
+                  Showing {eventsStartIndex + 1}–{eventsEndIndex} of {events.length} events
+                </span>
+                <div style={styles.paginationControls}>
+                  <button
+                    onClick={() => setEventsPage((prev) => Math.max(Math.min(prev, totalEventsPages) - 1, 1))}
+                    disabled={safeEventsPage === 1 || eventsLoading}
+                    className="btn btn-secondary"
+                    style={styles.pBtn}
+                  >
+                    <ChevronLeft size={16} />
+                    <span>Prev</span>
+                  </button>
+                  <span style={styles.pageLabel}>
+                    Page {safeEventsPage} of {totalEventsPages}
+                  </span>
+                  <button
+                    onClick={() => setEventsPage((prev) => Math.min(prev + 1, totalEventsPages))}
+                    disabled={safeEventsPage >= totalEventsPages || eventsLoading}
+                    className="btn btn-secondary"
+                    style={styles.pBtn}
+                  >
+                    <span>Next</span>
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
           ) : (
             <div style={{ padding: '60px 0', textAlign: 'center' }}>
               <Calendar size={32} color="var(--text-muted)" style={{ marginBottom: '12px' }} />
