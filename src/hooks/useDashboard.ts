@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { apiGet } from '../config/api';
+import { sortByLatest } from '../utils/sort';
 
 interface StatsData {
   totalMembers: number;
@@ -32,7 +33,13 @@ export const useDashboard = ({ communityId, showToast }: UseDashboardProps) => {
     try {
       const res = await apiGet(`/admin/${commId}/dashboard`);
       if (res.success && res.data) {
-        setStats(res.data);
+        const data: StatsData = res.data;
+        setStats({
+          ...data,
+          recentMembers: Array.isArray(data.recentMembers)
+            ? sortByLatest(data.recentMembers, (m) => m.joinedAt)
+            : [],
+        });
       }
     } catch (err: any) {
       showToast(err.message || 'Failed to load dashboard statistics', 'error');

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { apiGet, apiPost, apiPut, apiDelete } from '../config/api';
+import { sortByLatest } from '../utils/sort';
 
 export interface AnnouncementItem {
   id: string;
@@ -38,7 +39,7 @@ export const usePublish = ({ communityId, initialTab = 'announcement', showToast
     try {
       const res = await apiGet(`/admin/${communityId}/announcements`);
       if (res.success && Array.isArray(res.data)) {
-        setAnnouncements(res.data);
+        setAnnouncements(sortByLatest<AnnouncementItem>(res.data, (ann) => ann.createdAt));
       } else {
         setAnnouncements([]);
       }
