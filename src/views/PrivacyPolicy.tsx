@@ -15,7 +15,6 @@ import {
   Eye,
 } from 'lucide-react';
 import { styles, AppColors } from '../styles/PrivacyPolicy.styles';
-import parichayLogo from '../assets/parichay-logo.png';
 
 interface PrivacyPolicyProps {
   onBack: () => void;
@@ -79,9 +78,9 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({
       {/* Top Navigation Bar */}
       <header style={styles.header}>
         <div style={styles.brandGroup}>
-          <img src={parichayLogo} alt="PARICHAY Logo" style={styles.logoImg} />
+          <img src="/logo.jpg" alt="Shree Oswal Shree Sangh Ghanerao Logo" style={styles.logoImg} />
           <div>
-            <div style={styles.brandTitle}>PARICHAY</div>
+            <div style={styles.brandTitle}>Shree Oswal Shree Sangh - Ghanerao</div>
             <div style={styles.brandSubtitle}>Privacy & Legal Information</div>
           </div>
         </div>
@@ -118,16 +117,16 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({
       {/* Hero Banner */}
       <div style={styles.heroBanner}>
         <div style={styles.heroLogoContainer}>
-          <img src={parichayLogo} alt="PARICHAY" style={styles.heroLogoImg} />
+          <img src="/logo.jpg" alt="Shree Oswal Shree Sangh Ghanerao" style={styles.heroLogoImg} />
         </div>
 
         <div style={styles.heroBadge}>
           <Lock size={14} />
           <span>Official Privacy Policy</span>
         </div>
-        <h1 style={styles.heroTitle}>Privacy Policy of PARICHAY</h1>
+        <h1 style={styles.heroTitle}>Privacy Policy of Shree Oswal Shree Sangh - Ghanerao</h1>
         <p style={styles.heroSubtitle}>
-          Welcome to PARICHAY (“App”, “Platform”, “we”, “us”, or “our”). This Privacy Policy explains how
+          Welcome to Shree Oswal Shree Sangh - Ghanerao (“App”, “Platform”, “we”, “us”, or “our”). This Privacy Policy explains how
           we collect, use, store, disclose, and protect personal information when you use our community-based application.
         </p>
 
@@ -808,7 +807,7 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({
                   <strong style={{ fontSize: '0.9rem', color: AppColors.textDark }}>App / Platform</strong>
                 </div>
                 <div style={{ fontSize: '0.85rem', color: AppColors.textMid }}>
-                  <strong>App Name:</strong> PARICHAY
+                  <strong>App Name:</strong> Shree Oswal Shree Sangh - Ghanerao
                 </div>
                 <div style={{ fontSize: '0.85rem', color: AppColors.textMid, marginTop: '4px' }}>
                   <strong>Organization:</strong> Community Connect
@@ -851,7 +850,7 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({
                   <strong style={{ fontSize: '0.9rem', color: AppColors.textDark }}>Registered Office</strong>
                 </div>
                 <div style={{ fontSize: '0.85rem', color: AppColors.textMid }}>
-                  PARICHAY Community Administration Office
+                  Shree Oswal Shree Sangh - Ghanerao Community Administration Office
                 </div>
               </div>
             </div>
@@ -884,7 +883,7 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({
       {/* Footer */}
       <footer style={styles.footer}>
         <div>
-          © {new Date().getFullYear()} PARICHAY. All rights reserved.
+          © {new Date().getFullYear()} Shree Oswal Shree Sangh - Ghanerao. All rights reserved.
         </div>
         <div style={{ marginTop: '8px', display: 'flex', justifyContent: 'center', gap: '16px' }}>
           <button

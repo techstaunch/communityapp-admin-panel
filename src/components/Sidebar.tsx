@@ -1,5 +1,5 @@
 import React from 'react';
-import { Globe, LogOut, X, ChevronLeft, ChevronRight, Shield } from 'lucide-react';
+import { LogOut, X, ChevronLeft, ChevronRight, Shield } from 'lucide-react';
 import { MENU_ITEMS } from '../constants';
 import { styles } from '../styles/Sidebar.styles';
 
@@ -42,7 +42,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div style={styles.logoCircle}>
-            <Globe size={20} color="#fff" />
+            <img src="/logo.jpg" alt="Shree Oswal Shree Sangh Ghanerao" style={styles.logoImg} />
           </div>
           {!isCollapsed && (
             <div>
