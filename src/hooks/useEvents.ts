@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { apiGet, apiPost } from '../config/api';
+import { sortByLatest } from '../utils/sort';
 
 export type EventSourceFilter = 'ALL' | 'ZINGGUP' | 'INTERNAL';
 
@@ -34,7 +35,12 @@ export const useEvents = ({ communityId, showToast }: UseEventsProps) => {
     try {
       const res = await apiGet(`/admin/${communityId}/events?source=${source}`);
       if (res.success && Array.isArray(res.data)) {
-        setEvents(res.data);
+        setEvents(
+          sortByLatest<EventItem>(
+            res.data,
+            (evt) => evt.eventDate || (evt as { createdAt?: string }).createdAt
+          )
+        );
       } else {
         setEvents([]);
       }

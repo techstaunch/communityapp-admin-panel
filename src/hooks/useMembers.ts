@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { apiGet } from '../config/api';
 import { downloadMembersCsv } from '../utils/csvExport';
+import { sortByLatest } from '../utils/sort';
 
 interface MemberRecord {
   id: string;
@@ -42,8 +43,12 @@ export const useMembers = ({ communityId, showToast }: UseMembersProps) => {
     try {
       const res = await apiGet(`/communities/${commId}/members?limit=${limit}&page=${pageNum}`);
       if (res.success && Array.isArray(res.data)) {
-        setMembers(res.data);
-        setFilteredMembers(res.data);
+        const sorted = sortByLatest<MemberRecord>(
+          res.data,
+          (m) => m.joinedAt || (m as { createdAt?: string }).createdAt
+        );
+        setMembers(sorted);
+        setFilteredMembers(sorted);
         setHasMore(res.data.length === limit);
       }
     } catch (err: any) {
