@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { getAuthToken, removeAuthToken, getSelectedCommunity, setSelectedCommunity, apiGet } from './config/api';
+import { getAuthToken, removeAuthToken, getSelectedCommunity, setSelectedCommunity, apiGet, apiPost } from './config/api';
+import type { StoredAdminUser } from './config/api';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { Toast } from './components/Toast';
@@ -123,12 +124,23 @@ export const App: React.FC = () => {
     }
   }, [token, fetchAdminDetails]);
 
-  const handleLoginSuccess = (newToken: string, mobile: string) => {
+  const handleLoginSuccess = (newToken: string, mobile: string, user?: StoredAdminUser) => {
     setToken(newToken);
     setAdminMobile(mobile);
+    if (user?.communityId) {
+      handleSetCommunityId(user.communityId);
+    }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    const currentToken = token || getAuthToken();
+    if (currentToken) {
+      try {
+        await apiPost('/auth/logout', { accessToken: currentToken });
+      } catch {
+        // Proceed with local logout even if the server call fails
+      }
+    }
     removeAuthToken();
     setToken(null);
     setAdminMobile('');

@@ -3,8 +3,29 @@ export const BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/
 const ACCESS_TOKEN_KEY = 'admin_access_token';
 const REFRESH_TOKEN_KEY = 'admin_refresh_token';
 const SELECTED_COMMUNITY_KEY = 'admin_selected_community';
+const ADMIN_USER_KEY = 'admin_user';
 const REFRESH_ENDPOINT = '/auth/refresh';
 const TOKEN_REFRESH_BUFFER_MS = 60 * 1000;
+
+export interface StoredAdminUser {
+  id: string;
+  mobileNumber: string;
+  isVerified?: boolean;
+  isApproved?: boolean;
+  membershipStatus?: string;
+  role?: string;
+  communityId?: string;
+  isNewUser?: boolean;
+}
+
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
 
 export const getAuthToken = (): string | null => {
   return localStorage.getItem(ACCESS_TOKEN_KEY);
@@ -22,10 +43,24 @@ export const setRefreshToken = (token: string) => {
   localStorage.setItem(REFRESH_TOKEN_KEY, token);
 };
 
+export const getStoredUser = (): StoredAdminUser | null => {
+  try {
+    const raw = localStorage.getItem(ADMIN_USER_KEY);
+    return raw ? (JSON.parse(raw) as StoredAdminUser) : null;
+  } catch {
+    return null;
+  }
+};
+
+export const setStoredUser = (user: StoredAdminUser) => {
+  localStorage.setItem(ADMIN_USER_KEY, JSON.stringify(user));
+};
+
 export const removeAuthToken = () => {
   localStorage.removeItem(ACCESS_TOKEN_KEY);
   localStorage.removeItem(REFRESH_TOKEN_KEY);
   localStorage.removeItem(SELECTED_COMMUNITY_KEY);
+  localStorage.removeItem(ADMIN_USER_KEY);
 };
 
 export const getSelectedCommunity = (): string | null => {
@@ -101,7 +136,9 @@ const makeRequest = async (endpoint: string, method: string, options: RequestOpt
   const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
   const isAuthEndpoint =
     cleanEndpoint === '/auth/login' ||
+    cleanEndpoint === '/auth/admin-login' ||
     cleanEndpoint === '/auth/verify-otp' ||
+    cleanEndpoint === '/auth/logout' ||
     cleanEndpoint === REFRESH_ENDPOINT;
 
   let token = getAuthToken();
@@ -146,15 +183,15 @@ const makeRequest = async (endpoint: string, method: string, options: RequestOpt
       removeAuthToken();
       window.location.reload();
     }
-    throw new Error(data.message || 'Session expired. Please log in again.');
+    throw new ApiError(data.message || 'Session expired. Please log in again.', response.status);
   }
 
   if (!response.ok) {
     if (data.errors && Array.isArray(data.errors) && data.errors.length > 0) {
       const errorMsg = data.errors.map((e: any) => e.message).join(' | ');
-      throw new Error(errorMsg);
+      throw new ApiError(errorMsg, response.status);
     }
-    throw new Error(data.message || 'Something went wrong');
+    throw new ApiError(data.message || 'Something went wrong', response.status);
   }
 
   return data;
